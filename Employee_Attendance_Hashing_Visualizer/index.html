@@ -90,11 +90,9 @@ let size=11, tables={}, totals={}, history=[], last=[];
 const $=id=>document.getElementById(id);
 function fresh(){tables={};totals={};last=[];for(const id in methods){tables[id]=Array(size).fill(null);totals[id]={probes:0,collisions:0,insertions:0};}render();updateStats();}
 function runInsert(id,key){
- const arr=tables[id], seq=[];let placed=-1;
- for(let i=0;i<size;i++){const index=methods[id].probe(key,i,size);seq.push(index);if(arr[index]===null){arr[index]=key;placed=index;break;}if(arr[index]===key){placed=index;break;}}
- const collisions=placed<0?seq.length:seq.length-(arr[placed]===key?1:1);
- const isNew=placed>=0 && !seq.slice(0,-1).some(x=>arr[x]===key);
- totals[id].probes+=seq.length;totals[id].collisions+=Math.max(0,seq.length-1);if(isNew)totals[id].insertions++;
+ const arr=tables[id], seq=[];let placed=-1,isNew=false;
+ for(let i=0;i<size;i++){const index=methods[id].probe(key,i,size);seq.push(index);if(arr[index]===null){arr[index]=key;placed=index;isNew=true;break;}if(arr[index]===key){placed=index;break;}}
+ totals[id].probes+=seq.length;totals[id].collisions+=isNew?Math.max(0,seq.length-1):0;if(isNew)totals[id].insertions++;
  return {seq,placed,success:placed>=0,isNew};
 }
 function insert(key){
