@@ -1,131 +1,24 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Employee Attendance | Hashing Visualizer</title>
-<style>
-:root{--bg:#0b1020;--panel:#131c31;--panel2:#19243d;--line:#293653;--text:#edf3ff;--muted:#9aabc8;--cyan:#55d6e8;--green:#55d69e;--orange:#ffbd69;--red:#ff7185;--purple:#b99aff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#172748 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,Segoe UI,Arial,sans-serif}
-header{padding:34px max(22px,calc((100% - 1240px)/2)) 24px;border-bottom:1px solid var(--line)}
-.eyebrow{color:var(--cyan);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:12px}
-h1{font-size:clamp(27px,4vw,42px);line-height:1.12;margin:9px 0}header p{color:var(--muted);max-width:780px;margin:0}
-main{max-width:1240px;margin:26px auto;padding:0 20px 60px}.toolbar,.panel,.method,.info{background:linear-gradient(145deg,var(--panel),#10182a);border:1px solid var(--line);border-radius:16px}
-.toolbar{padding:18px;display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin-bottom:20px}
-.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:12px;color:var(--muted);font-weight:700}
-input,select,button{font:inherit;border-radius:9px;border:1px solid var(--line);padding:10px 12px;background:#0c1426;color:var(--text)}
-input{width:180px}select{min-width:100px}button{cursor:pointer;font-weight:700;transition:.15s}button:hover{transform:translateY(-1px);border-color:var(--cyan)}
-.primary{background:var(--cyan);color:#071522;border-color:var(--cyan)}.secondary{background:#202d48}.danger{color:#ff9ba8}
-.hint{color:var(--muted);font-size:12px;flex:1;min-width:180px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px 16px}.stat small{color:var(--muted);display:block}.stat strong{font-size:25px}
-.methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.method{padding:16px;min-width:0}.method h2{font-size:18px;margin:0 0 4px}.method .sub{color:var(--muted);font-size:12px;min-height:38px}
-.pill{display:inline-block;padding:3px 8px;border-radius:30px;background:#23314e;color:var(--cyan);font-size:11px;font-weight:800;margin:7px 0 12px}
-.slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-.slot{border:1px solid var(--line);border-radius:8px;min-height:62px;background:#0d1629;padding:6px 2px;text-align:center;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
-.slot .idx{font-size:10px;color:var(--muted)}.slot .key{font-size:13px;font-weight:800;overflow-wrap:anywhere}
-.slot.filled{border-color:#347c72;background:#12352f}.slot.hit{outline:2px solid var(--orange);background:#49351d}.slot.probed{border-color:var(--purple)}
-.metrics{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin:12px 0}.metrics b{color:var(--text)}
-.trace{background:#0b1425;border:1px solid var(--line);border-radius:9px;padding:10px;min-height:78px;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
-.trace strong{color:var(--text)}.trace .good{color:var(--green)}.trace .bad{color:var(--red)}
-.section-title{margin:30px 0 12px;font-size:22px}.lower{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.info{padding:18px}.info h3{margin:0 0 8px}.info p,.info li{color:var(--muted)}code{color:var(--cyan);background:#0a1425;padding:2px 5px;border-radius:5px}
-table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:10px;text-align:left}th{color:var(--cyan)}.recommend{border-left:3px solid var(--green);padding-left:13px}
-.log{max-height:210px;overflow:auto;color:var(--muted);font-size:12px}.log div{padding:5px 0;border-bottom:1px solid #202c43}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
-@media(max-width:900px){.methods{grid-template-columns:1fr}.slots{grid-template-columns:repeat(11,minmax(0,1fr))}.lower{grid-template-columns:1fr}}
-@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.slots{grid-template-columns:repeat(6,minmax(0,1fr))}input{width:100%}.field{flex:1;min-width:130px}}
-</style>
-</head>
-<body>
-<header><div class="eyebrow">Data Structures & Algorithms · Interactive Lab</div><h1>Employee Attendance Hashing Visualizer</h1><p>Explore how 10,000 employee IDs can be stored in a hash table. Insert the same IDs into three collision-resolution strategies and compare their probe sequences, collisions and load factors in real time.</p></header>
-<main>
-<section class="toolbar">
- <div class="field"><label for="employee">EMPLOYEE ID</label><input id="employee" type="number" min="0" placeholder="e.g. 1025"></div>
- <div class="field"><label for="size">TABLE SIZE</label><select id="size"><option>11</option><option>17</option><option>23</option><option>31</option></select></div>
- <button class="primary" id="insert">Insert employee</button>
- <button class="secondary" id="search">Search ID</button>
- <button class="secondary" id="sample">Load sample IDs</button>
- <button class="secondary danger" id="reset">Reset table</button>
- <div class="hint">Tip: Try IDs such as 12, 23, 34, 45, 56 to create collisions in an 11-slot table.</div>
-</section>
-<section class="stats">
- <div class="stat"><small>TABLE CAPACITY (PER METHOD)</small><strong id="capacity">11</strong></div>
- <div class="stat"><small>EMPLOYEES INSERTED</small><strong id="count">0</strong></div>
- <div class="stat"><small>LOAD FACTOR</small><strong id="load">0%</strong></div>
- <div class="stat"><small>AVERAGE PROBES / INSERT</small><strong id="average">0.00</strong></div>
-</section>
-<section class="methods" id="methods">
- <article class="method" id="linear"><h2>1. Linear Probing</h2><div class="sub">Checks the next slot sequentially until an empty position is found.</div><span class="pill">h(k,i) = (h₁(k) + i) mod m</span><div class="slots"></div><div class="metrics"></div><div class="trace">Insert an employee ID to see the probe sequence.</div></article>
- <article class="method" id="quadratic"><h2>2. Quadratic Probing</h2><div class="sub">Uses squared offsets to spread probes and reduce primary clustering.</div><span class="pill">h(k,i) = (h₁(k) + i²) mod m</span><div class="slots"></div><div class="metrics"></div><div class="trace">Insert an employee ID to see the probe sequence.</div></article>
- <article class="method" id="double"><h2>3. Double Hashing</h2><div class="sub">Uses a second hash function to calculate a key-specific jump size.</div><span class="pill">h(k,i) = (h₁(k) + i·h₂(k)) mod m</span><div class="slots"></div><div class="metrics"></div><div class="trace">Insert an employee ID to see the probe sequence.</div></article>
-</section>
-<h2 class="section-title">Latest operation log</h2><section class="panel" style="padding:14px 18px"><div class="log" id="log">Ready. Add an employee ID to begin.</div></section>
-<h2 class="section-title">Concepts and comparison</h2>
-<section class="lower">
- <article class="info"><h3>How the methods work</h3>
- <p><b>Linear probing:</b> If the home index is occupied, inspect <code>h₁(k)+1</code>, then <code>h₁(k)+2</code>, and so on. It is simple and cache-friendly, but creates primary clustering.</p>
- <p><b>Quadratic probing:</b> Inspect positions using offsets <code>0², 1², 2², 3²…</code>. It reduces primary clustering, but keys with the same home index follow the same sequence. Some table sizes/load factors may prevent every slot from being reached.</p>
- <p><b>Double hashing:</b> Uses <code>h₁(k)=k mod m</code> and <code>h₂(k)=1+(k mod (m−1))</code> here. The second hash determines the step size. Choose a prime table size and a non-zero step relatively prime to the table size for reliable coverage.</p></article>
- <article class="info"><h3>Performance comparison</h3>
- <table><thead><tr><th>Technique</th><th>Collision handling</th><th>Main limitation</th></tr></thead><tbody>
- <tr><td>Linear</td><td>Next available slot</td><td>Primary clustering</td></tr>
- <tr><td>Quadratic</td><td>Squared offsets</td><td>May not visit every slot</td></tr>
- <tr><td>Double</td><td>Key-dependent step</td><td>More computation</td></tr>
- </tbody></table>
- <p>All three have expected near-constant insertion/search at a low load factor with a good hash distribution, but can degrade toward O(n) as the table becomes crowded.</p></article>
- <article class="info"><h3>Understanding load factor</h3><p>Load factor is <code>α = number of stored keys / table capacity</code>. As α rises, empty slots become harder to find, probe sequences get longer, and collisions increase. Open addressing commonly performs best when the table is kept comfortably below full; resize and rehash before it becomes crowded.</p><p id="loadAdvice">Current load is low. Insert more IDs to observe the effect.</p></article>
- <article class="info"><h3>Recommendation for 10,000 employees</h3><p class="recommend"><b>Double hashing is the strongest choice among these three</b> for this attendance application. Its key-dependent probe step reduces clustering and usually distributes probes more evenly. Use a suitably sized prime-capacity table, a good ID hash, and resize/rehash as the employee count grows. For a production attendance system, also consider a robust database index and persistence rather than relying only on an in-memory hash table.</p></article>
-</section>
-<footer>DSA Project · Employee Attendance Management System · Hashing Techniques</footer>
-</main>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hashing Lab | Employee Attendance</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#18243a;font:15px/1.55 system-ui,sans-serif}main{max-width:1250px;margin:auto;padding:28px 20px 50px}header{margin-bottom:24px}small,.muted{color:#52647b}h1{font-size:clamp(26px,4vw,38px);line-height:1.2;margin:8px 0}h2{font-size:19px;margin:0 0 8px}p{margin:6px 0 14px}.panel,article{background:white;border:1px solid #dce3ee;border-radius:14px;padding:18px;margin-bottom:16px}.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:end}label{display:grid;gap:5px;font-weight:600;font-size:13px}input,select,button{font:inherit;padding:10px 13px;border:1px solid #b9c6d8;border-radius:8px;background:white;color:#18243a}input{width:150px}button{cursor:pointer;font-weight:600}button.primary{background:#2455b5;color:white;border-color:#2455b5}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7ba6ff;outline-offset:2px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.formula{background:#f0f4fa;padding:10px;border-radius:8px;font:14px/1.5 monospace;overflow-wrap:anywhere}.slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:16px 0}.slot{min-height:60px;border:1px solid #dce3ee;border-radius:7px;text-align:center;display:grid;align-content:center;overflow-wrap:anywhere;padding:4px 1px;background:#f8fafc}.slot small{font-size:10px}.slot b{font-size:13px}.slot.occupied{background:#e9eef7}.slot.collision{background:#fff0df;border:2px solid #c46a12}.slot.current{outline:3px solid #2455b5;outline-offset:1px}.slot.success{background:#d9f5e5;border:2px solid #16834a}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin:12px 0}.dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;border:1px solid #aab8ca}.status{min-height:72px;padding:10px;background:#f0f4fa;border-radius:8px}.trace{max-height:230px;overflow:auto;margin:10px 0;padding-left:22px;font-size:13px}.trace li{padding:5px 0;border-bottom:1px solid #edf0f5}.metrics{font-size:13px;display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap}.bar{height:7px;background:#e7edf5;border-radius:5px;overflow:hidden;margin:8px 0}.bar span{display:block;height:100%;background:#2455b5}.steps{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}.steps span{margin-right:auto}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:10px;border-bottom:1px solid #e1e7ef}.scroll{overflow:auto}@media(max-width:850px){.grid{grid-template-columns:1fr}.slots{grid-template-columns:repeat(6,minmax(0,1fr))}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style></head><body><main><header><small>DSA INTERACTIVE LAB / EMPLOYEE ATTENDANCE</small><h1>Understand hashing, one probe at a time.</h1><p class="muted">Compare how three techniques resolve collisions when employee IDs share the same hash index.</p></header>
+<section class="panel"><h2>1. Choose an employee ID</h2><p>Start with the guided example: IDs 12, 23 and 34 are already stored after loading it. Insert 45 to see three different probe paths.</p><div class="controls"><label>Employee ID<input id="key" type="number" min="0" step="1" value="45"></label><label>Table capacity<select id="size"><option>11</option><option>17</option><option>23</option><option>31</option></select></label><button id="insert" class="primary">Insert ID</button><button id="search">Search ID</button><button id="demo">Load guided example</button><button id="reset">Reset</button></div><p id="message" role="status" class="muted"></p></section>
+<section class="panel"><h2>2. Follow the probing steps</h2><div id="base">Choose an operation to begin.</div><div class="steps"><span id="progress">Ready</span><button id="prev">Previous</button><button id="next" class="primary">Next step</button><button id="play">Play animation</button><button id="finish">Finish</button></div><div class="legend"><span><i class="dot" style="background:#f8fafc"></i>Empty</span><span><i class="dot" style="background:#e9eef7"></i>Stored ID</span><span><i class="dot" style="background:#fff0df"></i>Collision / mismatch</span><span><i class="dot" style="border:2px solid #2455b5"></i>Current probe</span><span><i class="dot" style="background:#d9f5e5"></i>Success</span></div></section>
+<div class="grid" id="cards"></div>
+<section class="panel"><h2>3. Compare the techniques</h2><div class="scroll"><table><thead><tr><th>Method</th><th>Jump pattern</th><th>Limitation</th><th>Last operation probes</th></tr></thead><tbody id="compare"></tbody></table></div><p><b>Load factor = stored IDs ÷ capacity.</b> Higher load generally means more probes. All methods have expected O(1) operations under suitable hashing and low load, but worst-case O(m) probes for capacity m. Quadratic probing can exhaust its reachable slots even when other slots are empty.</p><p><b>Recommendation for 10,000 employees:</b> Double hashing reduces clustering using key-specific jumps. Choose a prime capacity, e.g. 20011 for roughly 50% load, and rehash as needed. This small interactive simulation is not a 10,000-record benchmark.</p></section></main>
 <script>
-const methods = {
- linear:{label:'Linear Probing',probe:(k,i,m)=>((k%m)+i)%m},
- quadratic:{label:'Quadratic Probing',probe:(k,i,m)=>((k%m)+(i*i))%m},
- double:{label:'Double Hashing',probe:(k,i,m)=>((k%m)+i*(1+(k%(m-1))))%m}
-};
-let size=11, tables={}, totals={}, history=[], last=[];
 const $=id=>document.getElementById(id);
-function fresh(){tables={};totals={};last=[];for(const id in methods){tables[id]=Array(size).fill(null);totals[id]={probes:0,collisions:0,insertions:0};}render();updateStats();}
-function runInsert(id,key){
- const arr=tables[id], seq=[];let placed=-1,isNew=false;
- for(let i=0;i<size;i++){const index=methods[id].probe(key,i,size);seq.push(index);if(arr[index]===null){arr[index]=key;placed=index;isNew=true;break;}if(arr[index]===key){placed=index;break;}}
- totals[id].probes+=seq.length;totals[id].collisions+=isNew?Math.max(0,seq.length-1):0;if(isNew)totals[id].insertions++;
- return {seq,placed,success:placed>=0,isNew};
-}
-function insert(key){
- if(!Number.isSafeInteger(key)||key<0){log('Enter a valid non-negative employee ID.',true);return;}
- const outcomes={};for(const id in methods)outcomes[id]=runInsert(id,key);
- last=Object.entries(outcomes).map(([id,o])=>({id,...o,key}));
- const failures=last.filter(x=>!x.success).length;
- log('Insert '+key+': '+last.map(x=>methods[x.id].label+' → '+(x.success?'slot '+x.placed:'table full')+' ('+x.seq.length+' probes)').join(' | '),failures>0);
- render();updateStats();
-}
-function search(key){
- if(!Number.isSafeInteger(key)||key<0){log('Enter a valid non-negative employee ID.',true);return;}
- for(const id in methods){const seq=[];let found=-1;for(let i=0;i<size;i++){const p=methods[id].probe(key,i,size);seq.push(p);if(tables[id][p]===key){found=p;break;}if(tables[id][p]===null)break;}last.push({id,key,seq,placed:found,success:found>=0,isSearch:true});}
- last=last.slice(-3);log('Search '+key+': '+last.map(x=>methods[x.id].label+' → '+(x.success?'found at '+x.placed:'not found')+' ('+x.seq.length+' probes)').join(' | '));render();
-}
-function render(){
- for(const id in methods){const root=$(id),arr=tables[id],o=last.find(x=>x.id===id);root.querySelector('.slots').innerHTML=arr.map((v,i)=>'<div class="slot '+(v!==null?'filled':'')+' '+(o&&o.seq.includes(i)?'probed':'')+' '+(o&&o.placed===i?'hit':'')+'"><span class="idx">Index '+i+'</span><span class="key">'+(v===null?'—':v)+'</span></div>').join('');
- const t=totals[id];root.querySelector('.metrics').innerHTML='<span>Collisions: <b>'+t.collisions+'</b></span><span>Total probes: <b>'+t.probes+'</b></span><span>Avg probes: <b>'+(t.insertions?t.probes/t.insertions:0).toFixed(2)+'</b></span>';
- root.querySelector('.trace').innerHTML=o?'<strong>'+(o.isSearch?'Search':'Last insert')+' '+o.key+':</strong> '+o.seq.map((p,i)=>'<span class="'+(i===o.seq.length-1?(o.success?'good':'bad'):'')+'">'+p+'</span>').join(' → ')+(o.success?' <span class="good"> · '+(o.isSearch?'Found':'Stored')+' at '+o.placed+'</span>':' <span class="bad"> · No slot found</span>'):'Insert an employee ID to see the probe sequence.';
- }
-}
-function updateStats(){
- $('capacity').textContent=size;const count=tables.linear.filter(x=>x!==null).length;$('count').textContent=count;$('load').textContent=(count/size*100).toFixed(1)+'%';
- const t=totals.linear;$('average').textContent=(t.insertions?t.probes/t.insertions:0).toFixed(2);
- const a=count/size;$('loadAdvice').textContent=a<.5?'Current load is low. Probe sequences should generally remain short.':a<.75?'Load is moderate. Collisions and probe lengths are becoming more noticeable.':'Load is high. Probe lengths can rise sharply; resize and rehash the table.';
-}
-function log(msg,error=false){const box=$('log');const row=document.createElement('div');row.textContent=msg;row.style.color=error?'var(--red)':'var(--muted)';box.prepend(row);}
-$('insert').onclick=()=>{const v=Number($('employee').value);insert(v);};
-$('search').onclick=()=>{const v=Number($('employee').value);search(v);};
-$('employee').addEventListener('keydown',e=>{if(e.key==='Enter')insert(Number($('employee').value));});
-$('size').onchange=e=>{size=Number(e.target.value);fresh();log('Table resized to '+size+' slots. Existing data cleared.');};
-$('reset').onclick=()=>{fresh();$('log').textContent='Table cleared.';};
-$('sample').onclick=()=>{fresh();[12,23,34,45,56,67,78,89].forEach(insert);log('Sample data loaded. Compare the probe patterns above.');};
-fresh();
-</script>
-</body></html>
+const methods=[{name:'Linear probing',desc:'Move one slot at a time.',formula:'(h1 + i) mod m',offset:(k,i,m)=>i,pattern:'0, 1, 2, 3…',limit:'Primary clustering'},{name:'Quadratic probing',desc:'Jump by the square of the attempt number.',formula:'(h1 + i²) mod m',offset:(k,i,m)=>i*i,pattern:'0, 1, 4, 9…',limit:'Limited reachable slots'},{name:'Double hashing',desc:'Use a second hash to choose the jump size.',formula:'(h1 + i × h2) mod m',offset:(k,i,m)=>i*(1+k%(m-1)),pattern:'0, h2, 2h2…',limit:'Extra hash calculation'}];
+let m=11,tables=[],op=null,step=0,timer=null;
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Play animation'}
+function simulate(arr,k,mode,method){let trace=[];for(let i=0;i<m;i++){let off=method.offset(k,i,m),idx=(k%m+off)%m,v=arr[idx],kind=v===k?'found':v===null?(mode==='insert'?'insert':'missing'):'collision';trace.push({i,off,idx,v,kind});if(kind!=='collision')break;}return trace}
+function commit(){if(!op||op.committed)return;op.traces.forEach((t,j)=>{let last=t[t.length-1];if(last.kind==='insert')tables[j][last.idx]=op.key});op.committed=true}
+function reset(){stop();tables=methods.map(()=>Array(m).fill(null));op=null;step=0;render()}
+function seed(){m=11;$('size').value='11';reset();for(let k of [12,23,34])methods.forEach((method,j)=>{let t=simulate(tables[j],k,'insert',method),last=t[t.length-1];if(last.kind==='insert')tables[j][last.idx]=k});$('key').value=45;$('message').textContent='Example loaded. Click Insert ID to resolve collisions for 45.';render()}
+function start(mode){if($('key').value.trim()===''||!Number.isSafeInteger(Number($('key').value))||Number($('key').value)<0){$('message').textContent='Enter a valid non-negative integer ID.';return}stop();commit();let k=Number($('key').value);op={key:k,mode,before:tables.map(a=>a.slice()),traces:methods.map((method,j)=>simulate(tables[j],k,mode,method)),committed:false};op.max=Math.max(...op.traces.map(t=>t.length));step=1;if(step===op.max)commit();$('message').textContent='Use Next step or Play animation to follow each method.';render()}
+function move(n){if(!op)return;step=Math.max(1,Math.min(op.max,n));if(step===op.max){commit();stop()}render()}
+function result(p,mode){if(p.kind==='collision')return 'Index '+p.idx+' contains '+p.v+' — '+(mode==='insert'?'collision, try another slot.':'not a match, continue.');if(p.kind==='insert')return 'Empty slot! Store the ID at index '+p.idx+'.';if(p.kind==='found')return mode==='insert'?'ID already exists at index '+p.idx+'.':'ID found at index '+p.idx+'!';return 'Empty slot — ID not found.'}
+function render(){let active=!!op;$('base').textContent=active?'Employee ID '+op.key+' | h1 = '+op.key+' mod '+m+' = '+op.key%m+' | h2 = 1 + ('+op.key+' mod '+(m-1)+') = '+(1+op.key%(m-1)):'Primary hash: h1 = employee ID mod table capacity.';$('progress').textContent=active?'Step '+step+' of '+op.max:'Ready';$('prev').disabled=!active||step<=1;for(let id of ['next','play','finish'])$(id).disabled=!active||step>=op.max;
+$('cards').innerHTML=methods.map((method,j)=>{let trace=active?op.traces[j].slice(0,step):[],p=trace[trace.length-1],arr=active?op.before[j].slice():tables[j].slice();if(p&&p.kind==='insert')arr[p.idx]=op.key;let count=arr.filter(v=>v!==null).length,coll=trace.filter(x=>x.kind==='collision').length,done=active&&step>=op.traces[j].length;let status=p?result(p,op.mode):'Waiting for an operation.';if(done&&p.kind==='collision')status='Probe sequence exhausted. '+(op.mode==='insert'?'No reachable empty slot.':'ID not found.');return '<article><h2>'+ (j+1)+'. '+method.name+'</h2><p class="muted">'+method.desc+'</p><div class="formula">'+method.formula+'</div><div class="slots">'+arr.map((v,i)=>{let cls=v===null?'':' occupied';if(trace.some(x=>x.idx===i&&x.kind==='collision'))cls+=' collision';if(p&&p.idx===i)cls+=' current'+(['insert','found'].includes(p.kind)?' success':'');return '<div class="slot'+cls+'"><small>Index '+i+'</small><b>'+(v===null?'—':v)+'</b></div>'}).join('')+'</div><div class="status"><b>'+(done?'Result':p?'Current step':'Ready')+'</b><br>'+status+'</div><ol class="trace">'+trace.map(x=>'<li>i = '+x.i+': ('+op.key%m+' + '+x.off+') mod '+m+' = <b>'+x.idx+'</b><br>'+result(x,op.mode)+'</li>').join('')+'</ol><div class="metrics"><span>Probes: <b>'+trace.length+'</b></span><span>'+(active&&op.mode==='search'?'Mismatches':'Collisions')+': <b>'+coll+'</b></span></div><div class="bar"><span style="width:'+count/m*100+'%"></span></div><small>Load: '+count+'/'+m+' = '+(count/m*100).toFixed(1)+'%</small></article>'}).join('');
+$('compare').innerHTML=methods.map((x,j)=>'<tr><td>'+x.name+'</td><td>'+x.pattern+'</td><td>'+x.limit+'</td><td>'+(active?Math.min(step,op.traces[j].length):'—')+'</td></tr>').join('')}
+$('insert').onclick=()=>start('insert');$('search').onclick=()=>start('search');$('demo').onclick=seed;$('reset').onclick=()=>{reset();$('message').textContent='Tables cleared.'};$('size').onchange=()=>{m=Number($('size').value);reset();$('message').textContent='Capacity changed; tables cleared.'};$('prev').onclick=()=>{stop();move(step-1)};$('next').onclick=()=>{stop();move(step+1)};$('finish').onclick=()=>move(op.max);$('play').onclick=()=>{if(timer){stop();return}$('play').textContent='Pause';timer=setInterval(()=>move(step+1),1100)};$('key').onkeydown=e=>{if(e.key==='Enter')start('insert')};seed();
+</script></body></html>
